@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: parking-postgres
+    environment:
+      POSTGRES_DB: parking
+      POSTGRES_USER: parking
+      POSTGRES_PASSWORD: parking
+    ports:
+      - "5432:5432"
+    volumes:
+      - parking_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    ports:
+      - "40101:8080"
+      - "5005:5005"
+    depends_on:
+      - postgres
+    environment:
+      TZ: Europe/Moscow
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/parking?currentSchema=parking_test #схема для @Native запросов
+      SPRING_DATASOURCE_USERNAME: parking
+      SPRING_DATASOURCE_PASSWORD: parking
+      APP_DB_SCHEMA: parking_test   #схема для JPA и миграций (если меняешь, не забудь SPRING_DATASOURCE_URL)
+      APP_SECURITY_IS_API_KEY: false
+      APP_SECURITY_API_KEY_VALUE: secret-key
+      BOT_API_KEY: secret-key-for-bot
+      BOT_BASE_URL: http://test.app.zlov.xyz/telegram
+      BOT_GROUP: -1003626854203
+
+volumes:
+  parking_data:
