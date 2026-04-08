@@ -24,6 +24,7 @@ public class CleaningFreeController {
     @FoundApiResponse
     @NotFoundApiResponse
     public LocalDate saveCleaningFree(@Valid @RequestParam LocalDate date) {
+        log.debug("Receive POST /api/v1/cleaning/free with date = {}",date);
         return service.saveCleaningFree(date);
     }
 
@@ -34,6 +35,7 @@ public class CleaningFreeController {
 
     @GetMapping("/next")
     private List<LocalDate> getNextFreeCleaning() {
+        log.debug("Receive GET /api/v1/cleaning/free");
         return service.getNext30daysFreeCleaning().stream()
                 .map(CleaningFree::getCleaningFreeDate)
                 .toList();
