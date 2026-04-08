@@ -31,6 +31,9 @@ services:
       BOT_API_KEY: secret-key-for-bot
       BOT_BASE_URL: http://test.app.zlov.xyz/telegram
       BOT_GROUP: -1003626854203
+      PLATE_TOKEN: 708ef73648a06fb65cc553cde3d2349160dc0ac9
+      PLATE_BASE_URL: https://api.platerecognizer.com
+      IMAGES_HOST_FOR_PLATE: http://test.app.zlov.xyz/backend
 
 volumes:
   parking_data:

@@ -15,8 +15,11 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        format_sql: false
+        format_sql: true
         default_schema: ${APP_DB_SCHEMA:parking_test}
+        jdbc:
+          lob:
+            non_contextual_creation=true
 
   flyway:
     enabled: true
@@ -35,6 +38,11 @@ bot:
   api-key: ${BOT_API_KEY:test}
   base-url: ${BOT_BASE_URL:http://test.bot.telegram.com}
   group: ${BOT_GROUP}
+
+plate:
+  token: ${PLATE_TOKEN}
+  base-url: ${PLATE_BASE_URL}
+  images-host: ${IMAGES_HOST_FOR_PLATE}
 
 logging:
   level:

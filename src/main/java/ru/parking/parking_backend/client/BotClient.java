@@ -2,6 +2,7 @@ package ru.parking.parking_backend.client;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -10,9 +11,15 @@ import ru.parking.parking_backend.dto.BotMessageResponse;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class BotClient {
     private final WebClient telegramBotClient;
+
+    public BotClient(
+            @Qualifier("BotClient")
+            WebClient webClient
+    ) {
+        this.telegramBotClient = webClient;
+    }
 
     public BotClientResponse sendMessageToTelegramUser(Long chatId, String message) {
         try {
