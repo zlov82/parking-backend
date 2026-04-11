@@ -61,7 +61,7 @@ public class HomelessService {
     }
 
     public Optional<ImageData> getImageByGuid(UUID guid) {
-        String sql = "SELECT image, mime_type FROM parking_test.homeless WHERE guid = ?";
+        String sql = "SELECT image, mime_type FROM homeless WHERE guid = ?";
 
         return jdbcTemplate.query(sql, new Object[]{guid}, rs -> {
             if (rs.next()) {
