@@ -7,6 +7,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ru.parking.parking_backend.entity.Homeless;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -56,8 +58,16 @@ public interface HomelessRepository extends JpaRepository<Homeless, UUID> {
 
     @Query(value = """
     SELECT plate_number
-    FROM homeless 
+    FROM homeless
     WHERE telegram_file_id = :fileId
     """, nativeQuery = true)
     String FindByFileId(String fileId);
+
+    @Query(value = """
+    SELECT *
+    FROM homeless
+    WHERE plate_number = :plateNumber
+      AND DATE(created_at) = :searchDate
+    """, nativeQuery = true)
+    List<Object[]> findByPlateNumberOnDate(@Param("plateNumber") String plateNumber, @Param("searchDate") LocalDate searchDate);
 }

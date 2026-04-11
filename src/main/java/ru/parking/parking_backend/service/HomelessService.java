@@ -13,6 +13,7 @@ import ru.parking.parking_backend.exception.ResourceNotFoundException;
 import ru.parking.parking_backend.repository.HomelessRepository;
 import ru.parking.parking_backend.repository.PlateRecognizeRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,6 +59,8 @@ public class HomelessService {
 
         log.info("Image SUCCESSED saved. GUID {}",imageGuid);
         return plateRecognize(imageGuid, fileId);
+        //todo если вернулся один номер - проверить, не загружали ли в сегодняшнем числе
+        //другой файл с таким же номером, если загружали - отдать негативный код ответа
     }
 
     public Optional<ImageData> getImageByGuid(UUID guid) {
@@ -114,8 +117,9 @@ public class HomelessService {
         return new PlateNumber(plate);
     }
 
-    public PlateRecognize test(String fileId) {
-        return plateRecognizeRepository.findByFileId(fileId).orElseThrow();
+    public Boolean alreadyExists(String number, LocalDate date) {
+        List<Object[]> results = repository.findByPlateNumberOnDate(number, date);
+        return !results.isEmpty();
     }
 
     public record ImageData(byte[] data, String mimeType) {

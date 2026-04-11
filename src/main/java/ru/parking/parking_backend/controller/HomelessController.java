@@ -12,7 +12,9 @@ import ru.parking.parking_backend.entity.PlateRecognize;
 import ru.parking.parking_backend.service.HomelessService;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -79,10 +81,17 @@ public class HomelessController {
         return ResponseEntity.badRequest().build();
     }
 
-    @GetMapping("/test/{fileId}")
-    public PlateRecognize test(@PathVariable String fileId) {
-        return service.test(fileId);
+    @GetMapping("/exists/{plateNumber}")
+    public ResponseEntity<?> isPlateNumber(
+            @PathVariable String plateNumber,
+            @RequestParam(name = "date", required = false) LocalDate date
+    ) {
+        LocalDate searchDate = date != null ? date : LocalDate.now();
+        Boolean isAlreadyExist = service.alreadyExists(plateNumber, searchDate);
+        if (isAlreadyExist) {
+            return ResponseEntity.ok(Map.of("date", searchDate));
+        }
+        return ResponseEntity.status(404).body(Map.of("date", searchDate));
     }
-
 
 }
