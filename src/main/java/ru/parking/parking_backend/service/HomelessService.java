@@ -13,7 +13,11 @@ import ru.parking.parking_backend.exception.ResourceNotFoundException;
 import ru.parking.parking_backend.repository.HomelessRepository;
 import ru.parking.parking_backend.repository.PlateRecognizeRepository;
 
+import ru.parking.parking_backend.dto.homeless.HomelessStatisticsResponse;
+import ru.parking.parking_backend.dto.homeless.StatisticsPeriod;
+
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -120,6 +124,45 @@ public class HomelessService {
     public Boolean alreadyExists(String number, LocalDate date) {
         List<Object[]> results = repository.findByPlateNumberOnDate(number, date);
         return !results.isEmpty();
+    }
+
+    public HomelessStatisticsResponse getStatistics(StatisticsPeriod period) {
+        LocalDateTime from = switch (period) {
+            case DAY -> LocalDateTime.now().minusDays(1);
+            case WEEK -> LocalDateTime.now().minusWeeks(1);
+            case MONTH -> LocalDateTime.now().minusMonths(1);
+        };
+
+        long count = repository.countSince(from);
+        long uniquePlates = repository.countUniquePlatesSince(from);
+
+        List<HomelessStatisticsResponse.DailyCount> dailyUploads = repository.countByDaySince(from).stream()
+                .map(row -> {
+                    LocalDate date = row[0] instanceof java.sql.Date sqlDate
+                            ? sqlDate.toLocalDate()
+                            : (LocalDate) row[0];
+                    return HomelessStatisticsResponse.DailyCount.builder()
+                            .date(date)
+                            .count(((Number) row[1]).longValue())
+                            .build();
+                })
+                .toList();
+
+        List<HomelessStatisticsResponse.PlateFrequency> topPlates = repository.findTopPlatesSince(from, 10).stream()
+                .map(row -> HomelessStatisticsResponse.PlateFrequency.builder()
+                        .plateNumber((String) row[0])
+                        .count(((Number) row[1]).longValue())
+                        .build())
+                .toList();
+
+        return HomelessStatisticsResponse.builder()
+                .period(period)
+                .periodText(period.getText())
+                .count(count)
+                .uniquePlates(uniquePlates)
+                .dailyUploads(dailyUploads)
+                .topPlates(topPlates)
+                .build();
     }
 
     public record ImageData(byte[] data, String mimeType) {

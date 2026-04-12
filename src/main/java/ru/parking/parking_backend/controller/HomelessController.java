@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import ru.parking.parking_backend.dto.homeless.StatisticsPeriod;
 import ru.parking.parking_backend.entity.Homeless;
 import ru.parking.parking_backend.entity.PlateRecognize;
 import ru.parking.parking_backend.service.HomelessService;
@@ -92,6 +93,13 @@ public class HomelessController {
             return ResponseEntity.ok(Map.of("date", searchDate));
         }
         return ResponseEntity.status(404).body(Map.of("date", searchDate));
+    }
+
+    @GetMapping("/statistics")
+    public ResponseEntity<?> getStatistics(
+            @RequestParam(defaultValue = "MONTH") StatisticsPeriod period
+    ) {
+        return ResponseEntity.ok(service.getStatistics(period));
     }
 
 }
