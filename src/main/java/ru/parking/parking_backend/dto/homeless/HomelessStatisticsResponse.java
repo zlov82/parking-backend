@@ -30,5 +30,6 @@ public class HomelessStatisticsResponse {
     public static class PlateFrequency {
         private String plateNumber;
         private long count;
+        private String imageUrl;
     }
 }

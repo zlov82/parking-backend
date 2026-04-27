@@ -148,11 +148,16 @@ public class HomelessService {
                 })
                 .toList();
 
-        List<HomelessStatisticsResponse.PlateFrequency> topPlates = repository.findTopPlatesSince(from, 10).stream()
-                .map(row -> HomelessStatisticsResponse.PlateFrequency.builder()
-                        .plateNumber((String) row[0])
-                        .count(((Number) row[1]).longValue())
-                        .build())
+        List<HomelessStatisticsResponse.PlateFrequency> topPlates = repository.findTopPlatesWithImageSince(from, 10).stream()
+                .map(row -> {
+                    String guid = (String) row[2];
+                    String imageUrl = guid != null ? imagesHost + "/homeless/image/" + guid : null;
+                    return HomelessStatisticsResponse.PlateFrequency.builder()
+                            .plateNumber((String) row[0])
+                            .count(((Number) row[1]).longValue())
+                            .imageUrl(imageUrl)
+                            .build();
+                })
                 .toList();
 
         return HomelessStatisticsResponse.builder()

@@ -104,4 +104,19 @@ public interface HomelessRepository extends JpaRepository<Homeless, UUID> {
     LIMIT :limit
     """, nativeQuery = true)
     List<Object[]> findTopPlatesSince(@Param("from") LocalDateTime from, @Param("limit") int limit);
+
+    @Query(value = """
+    SELECT plate_number, COUNT(*) AS count,
+           CAST((SELECT guid FROM homeless h2
+                 WHERE h2.plate_number = h1.plate_number
+                   AND h2.created_at >= :from
+                   AND h2.plate_number IS NOT NULL
+                 ORDER BY h2.created_at DESC LIMIT 1) AS TEXT) AS latest_guid
+    FROM homeless h1
+    WHERE created_at >= :from AND plate_number IS NOT NULL
+    GROUP BY plate_number
+    ORDER BY count DESC
+    LIMIT :limit
+    """, nativeQuery = true)
+    List<Object[]> findTopPlatesWithImageSince(@Param("from") LocalDateTime from, @Param("limit") int limit);
 }
